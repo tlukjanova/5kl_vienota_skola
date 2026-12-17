@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ziemassvētku un Jaunā gada lasītprasmes spēle – 5. klase</title>
+<style>
+  :root{
+    --bg:#0f2a44; --card:#fffdf7; --ink:#1d2433; --red:#c0392b; --green:#1e7a46;
+    --gold:#e9b949; --blue:#2e6fb7; --muted:#5b6475; --ok:#1e8a4c; --bad:#c0392b; --mid:#d68910;
+    --fs:24px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;
+    font-size:var(--fs); line-height:1.55; color:var(--ink);
+    background:linear-gradient(180deg,#0b1f33 0%,#14395c 60%,#1d4e78 100%);
+    min-height:100vh;
+  }
+  #snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:16px 14px 80px}
+  header.top{
+    text-align:center;color:#fff;padding:18px 10px 6px;
+  }
+  header.top h1{font-size:1.9em;margin:.2em 0;color:#fff;text-shadow:0 3px 0 #8b1e14}
+  header.top p{margin:.2em 0;color:#dfe9f5}
+  .toolbar{
+    position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;
+    background:rgba(11,31,51,.92);padding:10px;border-radius:0 0 16px 16px;margin-bottom:14px;
+    box-shadow:0 4px 14px rgba(0,0,0,.35)
+  }
+  .toolbar button{font-size:.75em}
+  .score-pill{
+    background:var(--gold);color:#3a2a00;font-weight:bold;border-radius:30px;padding:6px 16px;font-size:.85em
+  }
+  .progress{flex-basis:100%;height:12px;background:#2a4c70;border-radius:10px;overflow:hidden}
+  .progress > div{height:100%;width:0;background:linear-gradient(90deg,#e74c3c,#f1c40f,#2ecc71);transition:width .5s}
+  .card{
+    background:var(--card);border-radius:20px;padding:22px 24px;margin:18px 0;
+    box-shadow:0 8px 24px rgba(0,0,0,.3);border:4px solid #fff;
+  }
+  .card.text{border-color:var(--gold)}
+  .card h2{margin-top:0;color:var(--red);font-size:1.35em}
+  .card h3{margin:0 0 .4em;color:var(--green);font-size:1.1em}
+  .pts{color:var(--muted);font-weight:normal;font-size:.8em}
+  .reading p{margin:.6em 0}
+  .src{color:var(--muted);font-size:.8em;font-style:italic}
+  figure{margin:14px 0;text-align:center}
+  figure svg{max-width:100%;height:auto}
+  figcaption{font-weight:bold;color:var(--blue);margin-top:4px}
+  .float-pic{float:right;width:240px;margin:0 0 10px 16px}
+  @media(max-width:640px){ .float-pic{float:none;width:100%;margin:0} :root{--fs:21px} }
+  button{
+    font-family:inherit;font-size:.85em;font-weight:bold;cursor:pointer;border:none;border-radius:14px;
+    padding:10px 18px;background:var(--green);color:#fff;box-shadow:0 4px 0 #0f4a29;transition:transform .1s
+  }
+  button:active{transform:translateY(3px);box-shadow:0 1px 0 #0f4a29}
+  button.sec{background:var(--blue);box-shadow:0 4px 0 #1b4373}
+  button.red{background:var(--red);box-shadow:0 4px 0 #7d241b}
+  button.gold{background:var(--gold);color:#3a2a00;box-shadow:0 4px 0 #9b7a25}
+  label.opt{
+    display:flex;gap:12px;align-items:flex-start;padding:10px 12px;margin:8px 0;border-radius:12px;
+    background:#f1f5fb;border:3px solid transparent;cursor:pointer
+  }
+  label.opt:hover{border-color:#b9cde6}
+  label.opt input{width:28px;height:28px;flex:0 0 auto;margin-top:3px;accent-color:var(--green)}
+  label.opt.good{background:#dcf5e5;border-color:var(--ok)}
+  label.opt.wrong{background:#fde2df;border-color:var(--bad)}
+  label.opt.missed{border-color:var(--mid);border-style:dashed}
+  textarea,input[type=text],select{
+    font-family:inherit;font-size:1em;width:100%;padding:12px;border-radius:12px;border:3px solid #b9cde6;background:#fff;color:var(--ink)
+  }
+  textarea{min-height:130px;resize:vertical}
+  textarea:focus,input:focus,select:focus{outline:none;border-color:var(--blue)}
+  select{width:auto;max-width:100%;display:inline-block;padding:6px 10px;margin:4px 0}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .fb{margin-top:14px;padding:14px 16px;border-radius:14px;display:none}
+  .fb.show{display:block}
+  .fb.ok{background:#dcf5e5;border-left:8px solid var(--ok)}
+  .fb.mid{background:#fff3d6;border-left:8px solid var(--mid)}
+  .fb.bad{background:#fde2df;border-left:8px solid var(--bad)}
+  .fb ul{margin:.3em 0 .3em 1.1em;padding:0}
+  .model{display:none;margin-top:10px;padding:12px 14px;background:#eef4ff;border-radius:12px;border:2px dashed var(--blue)}
+  .model.show{display:block}
+  .wc{font-size:.8em;color:var(--muted);margin-top:4px}
+  .sentence{margin:10px 0}
+  .badge{display:inline-block;font-size:1.3em}
+  .final{text-align:center}
+  .final .stars{font-size:3em;letter-spacing:.1em}
+  .cert{
+    border:8px double var(--gold);border-radius:20px;padding:20px;margin-top:16px;background:
+    radial-gradient(circle at 10% 10%,#fff6d8,transparent 40%),#fffdf7
+  }
+  .hint{color:var(--muted);font-size:.85em}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:640px){.twocol{grid-template-columns:1fr}}
+  .clear{clear:both}
+  .no-caps{text-transform:none !important}
+  #pdfArea{background:#fff;padding:6px;border-radius:12px}
+  .sum-block{margin:18px 0;padding:14px 16px;border-radius:14px;background:#f7fbff;border:2px solid #dbe6f3}
+  .sum-block h3{margin-top:0}
+  .sum-block ul{margin:.3em 0 .3em 1.2em;padding:0}
+  .sum-block li{margin:4px 0}
+  .sum-table{width:100%;border-collapse:collapse;font-size:.85em}
+  .sum-table th,.sum-table td{border:1px solid #cdd8e6;padding:6px 8px;text-align:left}
+  .sum-table th{background:#2e6fb7;color:#fff}
+  .sum-table tr:nth-child(even) td{background:#eef4fb}
+  @media print{
+    body.printing *{visibility:hidden}
+    body.printing #pdfArea, body.printing #pdfArea *{visibility:visible}
+    body.printing #pdfArea{position:absolute;left:0;top:0;width:100%}
+    body.printing{background:#fff}
+    #snow,.toolbar{display:none}
+  }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="wrap">
+
+<header class="top">
+  <div style="font-size:2.6em">🎄 ⛄ 🎆</div>
+  <h1 class="cap">Svētku lasītprasmes spēle</h1>
+  <p class="cap">5. klase · Latviešu valoda · Ziemassvētki un Jaunais gads</p>
+</header>
+
+<div class="toolbar">
+  <span class="score-pill cap">⭐ Punkti: <span id="scoreNow">0</span> / <span id="scoreMax">40</span></span>
+  <button class="sec" onclick="fontSize(2)" title="Lielāks teksts">A+</button>
+  <button class="sec" onclick="fontSize(-2)" title="Mazāks teksts">A−</button>
+  <button class="sec cap" onclick="toggleSnow()">❄️ Sniegs</button>
+  <div class="progress"><div id="prog"></div></div>
+</div>
+
+<section class="card cap">
+  <h2>🎁 Kā spēlēt?</h2>
+  <p>Izlasi tekstu un izpildi uzdevumus. Pēc katra uzdevuma spied pogu <b>“Pārbaudīt”</b>. Tu redzēsi, kas izdevās un ko vēl vari uzlabot. Atbildi drīkst labot un pārbaudīt vēlreiz!</p>
+  <p>Par katru pareizo atbildi tu krāj ⭐ punktus. Beigās saņemsi svētku diplomu! 🏆</p>
+  <label for="studentName"><b>Tavs vārds:</b></label>
+  <input type="text" id="studentName" class="no-caps" placeholder="Ieraksti savu vārdu" oninput="save()">
+</section>
+
+<!-- ================= 1. TEKSTS ================= -->
+<section class="card text cap">
+  <h2>📖 1. teksts. Kā Latvijā svin Ziemassvētkus?</h2>
+  <div class="reading">
+    <figure class="float-pic">
+      <svg viewBox="0 0 240 270" role="img" aria-label="Izrotāta Ziemassvētku egle ar dāvanām">
+        <rect width="240" height="270" rx="18" fill="#123a5e"/>
+        <circle cx="40" cy="40" r="3" fill="#fff"/><circle cx="200" cy="30" r="2" fill="#fff"/><circle cx="180" cy="80" r="2.5" fill="#fff"/><circle cx="30" cy="110" r="2" fill="#fff"/>
+        <polygon points="120,30 60,120 85,120 45,180 80,180 35,230 205,230 160,180 195,180 155,120 180,120" fill="#1e7a46"/>
+        <rect x="108" y="230" width="24" height="22" fill="#7a4a21"/>
+        <polygon points="120,12 126,28 143,28 129,38 134,54 120,44 106,54 111,38 97,28 114,28" fill="#f1c40f"/>
+        <circle cx="105" cy="90" r="7" fill="#e74c3c"/><circle cx="138" cy="105" r="7" fill="#f1c40f"/>
+        <circle cx="90" cy="150" r="8" fill="#3498db"/><circle cx="150" cy="160" r="8" fill="#e74c3c"/>
+        <circle cx="120" cy="135" r="7" fill="#fff"/><circle cx="75" cy="205" r="8" fill="#f1c40f"/>
+        <circle cx="165" cy="210" r="8" fill="#3498db"/><circle cx="120" cy="195" r="8" fill="#e74c3c"/>
+        <rect x="30" y="228" width="40" height="30" fill="#e74c3c"/><rect x="47" y="228" width="6" height="30" fill="#f1c40f"/>
+        <rect x="175" y="234" width="36" height="24" fill="#3498db"/><rect x="190" y="234" width="6" height="24" fill="#fff"/>
+      </svg>
+    </figure>
+    <p>Ziemassvētki ir vieni no gaidītākajiem svētkiem gadā. Senie latvieši šajā laikā svinēja ziemas saulgriežus – garāko nakti un īsāko dienu gadā. Pēc tam dienas atkal kļūst garākas, tāpēc cilvēki svinēja gaismas atgriešanos.</p>
+    <p>Viena no senākajām tradīcijām ir <b>bluķa vilkšana</b>. Cilvēki velk pa sētu koka bluķi, lai tajā savāktu visas aizgājušā gada nelaimes un bēdas. Pēc tam bluķi sadedzina, un kopā ar to pazūd arī viss sliktais.</p>
+    <p>Ziemassvētkos ciemos dodas <b>budēļi</b> jeb ķekatas – cilvēki, kas pārģērbušies par lāčiem, kazām, dzērvēm un citiem tēliem. Viņi dzied, dejo un nes mājām svētību.</p>
+    <p>Svētku galdā liek pelēkos zirņus ar speķi, pīrāgus, kāpostus un piparkūkas. Daudzviet ticēja: jo vairāk ēdienu uz galda, jo bagātāks būs nākamais gads.</p>
+    <p>Rīgā lepojas, ka tieši šeit 1510. gadā, iespējams, izrotāja vienu no pirmajām Ziemassvētku eglēm pasaulē. Mūsdienās eglīti rotā gandrīz katrā mājā.</p>
+    <p>Lai gan laiki mainās, tradīcijas palīdz ģimenēm būt kopā, atcerēties senčus un priecāties par gaismu tumšajā ziemas laikā.</p>
+    <p>5.b klases skolēni aptaujāja klasesbiedrus par iecienītākajiem svētku ēdieniem. Rezultāti redzami diagrammā.</p>
+    <div class="clear"></div>
+    <figure>
+      <svg viewBox="0 0 640 330" role="img" aria-label="Diagramma: 5.b klases iecienītākie svētku ēdieni">
+        <rect width="640" height="330" rx="16" fill="#f7fbff"/>
+        <text x="320" y="32" text-anchor="middle" font-size="20" font-weight="bold" fill="#2e6fb7">5.b klases iecienītākie svētku ēdieni</text>
+        <g font-size="15" fill="#5b6475">
+          <line x1="80" y1="270" x2="610" y2="270" stroke="#5b6475" stroke-width="2"/>
+          <line x1="80" y1="60" x2="80" y2="270" stroke="#5b6475" stroke-width="2"/>
+          <line x1="80" y1="210" x2="610" y2="210" stroke="#dde5ef"/><text x="70" y="215" text-anchor="end">4</text>
+          <line x1="80" y1="150" x2="610" y2="150" stroke="#dde5ef"/><text x="70" y="155" text-anchor="end">8</text>
+          <line x1="80" y1="90" x2="610" y2="90" stroke="#dde5ef"/><text x="70" y="95" text-anchor="end">12</text>
+          <text x="70" y="275" text-anchor="end">0</text>
+          <text x="22" y="170" transform="rotate(-90 22 170)" text-anchor="middle">Skolēnu skaits</text>
+        </g>
+        <!-- scale 15px per pupil -->
+        <rect x="110" y="60" width="90" height="210" fill="#c0392b" rx="6"/><text x="155" y="52" text-anchor="middle" font-size="18" font-weight="bold">14</text>
+        <rect x="235" y="135" width="90" height="135" fill="#e9b949" rx="6"/><text x="280" y="127" text-anchor="middle" font-size="18" font-weight="bold">9</text>
+        <rect x="360" y="135" width="90" height="135" fill="#e67e22" rx="6"/><text x="405" y="127" text-anchor="middle" font-size="18" font-weight="bold">9</text>
+        <rect x="485" y="225" width="90" height="45" fill="#1e7a46" rx="6"/><text x="530" y="217" text-anchor="middle" font-size="18" font-weight="bold">3</text>
+        <g font-size="15" font-weight="bold" text-anchor="middle" fill="#1d2433">
+          <text x="155" y="292">🍪 Piparkūkas</text>
+          <text x="280" y="292">🥟 Pīrāgi</text>
+          <text x="405" y="292">🍊 Mandarīni</text>
+          <text x="530" y="292">🫘 Pelēkie</text><text x="530" y="312">zirņi</text>
+        </g>
+      </svg>
+      <figcaption>1. attēls. Aptaujā piedalījās 35 skolēni.</figcaption>
+    </figure>
+    <p class="src">(Tekstu sagatavoja skolotājs, izmantojot monitoringa darba paraugu)</p>
+  </div>
+</section>
+
+<!-- Uzd 1 -->
+<section class="card cap" id="t1">
+  <h3>1. uzdevums <span class="pts">(1 punkts)</span></h3>
+  <p>Atrodi tekstā informāciju un uzraksti, kas ir bluķa vilkšana!</p>
+  <textarea class="no-caps" id="a1" oninput="save()" placeholder="Raksti savu atbildi šeit..."></textarea>
+  <div class="row"><button class="cap" onclick="check(1)">✔ Pārbaudīt</button><button class="sec cap" onclick="model(1)">💡 Paraugatbilde</button></div>
+  <div class="fb" id="fb1"></div>
+  <div class="model" id="m1"><b>Paraugs:</b> Bluķa vilkšana ir sena tradīcija, kad cilvēki velk pa sētu koka bluķi, lai savāktu gada nelaimes un bēdas, un pēc tam bluķi sadedzina.</div>
+</section>
+
+<!-- Uzd 2 -->
+<section class="card cap" id="t2">
+  <h3>2. uzdevums <span class="pts">(3 punkti)</span></h3>
+  <p>Atzīmē tradīcijas, kas tekstā ir minētas kā Ziemassvētku tradīcijas! Ir vairākas pareizās atbildes.</p>
+  <div id="g2"></div>
+  <div class="row"><button class="cap" onclick="check(2)">✔ Pārbaudīt</button></div>
+  <div class="fb" id="fb2"></div>
+</section>
+
+<!-- Uzd 3 -->
+<section class="card cap" id="t3">
+  <h3>3. uzdevums <span class="pts">(2 punkti)</span></h3>
+  <p>Atrodi tekstā un uzraksti divus ēdienus, kurus liek Ziemassvētku galdā!</p>
+  <div class="twocol">
+    <div>1. <input type="text" class="no-caps" id="a3a" oninput="save()" placeholder="1. ēdiens"></div>
+    <div>2. <input type="text" class="no-caps" id="a3b" oninput="save()" placeholder="2. ēdiens"></div>
+  </div>
+  <div class="row"><button class="cap" onclick="check(3)">✔ Pārbaudīt</button></div>
+  <div class="fb" id="fb3"></div>
+</section>
+
+<!-- Uzd 4 -->
+<section class="card cap" id="t4">
+  <h3>4. uzdevums <span class="pts">(3 punkti)</span></h3>
+  <p>Apskati diagrammu “5.b klases iecienītākie svētku ēdieni”!</p>
+  <p><b>4.1.</b> Kurš ēdiens patīk lielākajai daļai skolēnu? Atzīmē pareizo atbildi!</p>
+  <div id="g41"></div>
+  <p><b>4.2.</b> Kuri ēdieni patīk vienādam skolēnu skaitam? Atzīmē pareizo atbildi!</p>
+  <div id="g42"></div>
+  <p><b>4.3.</b> Kurš ēdiens patīk vismazākajam skolēnu skaitam? Var būt vairākas pareizās atbildes.</p>
+  <div id="g43"></div>
+  <div class="row"><button class="cap" onclick="check(4)">✔ Pārbaudīt</button></div>
+  <div class="fb" id="fb4"></div>
+</section>
+
+<!-- Uzd 5 -->
+<section class="card cap" id="t5">
+  <h3>5. uzdevums <span class="pts">(3 punkti)</span></h3>
+  <p>Apraksti, kāpēc ir svarīgi saglabāt svētku tradīcijas! Pamato savu viedokli ar informāciju no teksta!</p>
+  <textarea class="no-caps" id="a5" oninput="save();wc('a5','wc5')" placeholder="Es domāju, ka tradīcijas ir svarīgas, jo..."></textarea>
+  <div class="wc" id="wc5">Vārdu skaits: 0</div>
+  <div class="row"><button class="cap" onclick="check(5)">✔ Pārbaudīt</button><button class="sec cap" onclick="model(5)">💡 Paraugatbilde</button></div>
+  <div class="fb" id="fb5"></div>
+  <div class="model" id="m5"><b>Paraugs:</b> Manuprāt, tradīcijas ir svarīgi saglabāt, jo tās palīdz ģimenēm būt kopā. Tekstā rakstīts, ka tradīcijas palīdz atcerēties senčus, piemēram, bluķa vilkšanu svinēja jau senie latvieši. Tāpat tradīcijas sagādā prieku un gaismu tumšajā ziemas laikā.</div>
+</section>
+
+<!-- ================= 2. TEKSTS ================= -->
+<section class="card text cap">
+  <h2>📖 2. teksts. Kā sagaidīt Jauno gadu droši un videi draudzīgi?</h2>
+  <div class="reading">
+    <figure class="float-pic">
+      <svg viewBox="0 0 240 230" role="img" aria-label="Salūts virs pilsētas un nobijies suns">
+        <rect width="240" height="230" rx="18" fill="#0b1f33"/>
+        <g stroke-width="3" stroke-linecap="round">
+          <g stroke="#f1c40f"><line x1="70" y1="60" x2="70" y2="30"/><line x1="70" y1="60" x2="95" y2="45"/><line x1="70" y1="60" x2="45" y2="45"/><line x1="70" y1="60" x2="95" y2="75"/><line x1="70" y1="60" x2="45" y2="75"/><line x1="70" y1="60" x2="70" y2="90"/></g>
+          <g stroke="#e74c3c"><line x1="170" y1="50" x2="170" y2="22"/><line x1="170" y1="50" x2="194" y2="36"/><line x1="170" y1="50" x2="146" y2="36"/><line x1="170" y1="50" x2="194" y2="64"/><line x1="170" y1="50" x2="146" y2="64"/><line x1="170" y1="50" x2="170" y2="78"/></g>
+          <g stroke="#5dade2"><line x1="125" y1="95" x2="125" y2="77"/><line x1="125" y1="95" x2="141" y2="86"/><line x1="125" y1="95" x2="109" y2="86"/><line x1="125" y1="95" x2="141" y2="104"/><line x1="125" y1="95" x2="109" y2="104"/></g>
+        </g>
+        <g fill="#24405e"><rect x="10" y="130" width="40" height="80"/><rect x="55" y="110" width="35" height="100"/><rect x="95" y="140" width="45" height="70"/><polygon points="150,210 150,120 165,95 180,120 180,210"/><rect x="185" y="135" width="45" height="75"/></g>
+        <g fill="#f7dc6f"><rect x="18" y="140" width="8" height="8"/><rect x="62" y="125" width="8" height="8"/><rect x="104" y="150" width="8" height="8"/><rect x="194" y="145" width="8" height="8"/></g>
+        <rect x="0" y="205" width="240" height="25" fill="#ecf0f1"/>
+        <text x="120" y="222" text-anchor="middle" font-size="26">🐕💦</text>
+      </svg>
+    </figure>
+    <p>Vecgada vakarā daudzi cilvēki pusnaktī šauj salūtu un petardes. Krāsainās gaismas debesīs ir skaistas, taču tām ir arī ēnas puse.</p>
+    <p>Salūta troksnis ļoti biedē mājdzīvniekus. Suņi un kaķi slēpjas, trīc un dažreiz pat aizbēg no mājām. Arī savvaļas putni nakts tumsā izbīstas, paceļas spārnos un var apmaldīties.</p>
+    <p>Salūts piesārņo arī gaisu. Pēc pusnakts pilsētās gaisā ir daudz dūmu un sīku putekļu daļiņu. Uz zemes paliek izlietotās raķešu čaulas un papīri, kas pēc tam jāsavāc.</p>
+    <p>Pirotehnika var būt bīstama. Katru gadu ārsti palīdz cilvēkiem, kuri, neuzmanīgi rīkojoties ar petardēm, guvuši apdegumus. Tāpēc bērni pirotehniku drīkst izmantot tikai pieaugušo uzraudzībā.</p>
+    <p>Ja katra ģimene šauj savu salūtu, troksnis un dūmi ir daudz lielāki nekā tad, ja visi kopā skatās vienu pilsētas salūtu. Arvien vairāk pilsētu izvēlas gaismas šovus vai lāzeru izrādes, kas nebiedē dzīvniekus un nepiesārņo gaisu.</p>
+    <p>Tomēr ne visi ir priecīgi par pārmaiņām. Daudziem salūts ir sena ģimenes tradīcija, kuru gaida visu gadu, un daži uzskata, ka bez tā svētki nav īsti. Tāpēc svarīgi uzklausīt dažādus viedokļus un meklēt risinājumu, kas der visiem.</p>
+    <p>Attēlā redzams, cik lielu kaitējumu videi un dzīvniekiem nodara dažādi svētku sagaidīšanas veidi.</p>
+    <div class="clear"></div>
+    <figure>
+      <svg viewBox="0 0 640 340" role="img" aria-label="Attēls: svētku sagaidīšanas veidu kaitējums videi un dzīvniekiem">
+        <rect width="640" height="340" rx="16" fill="#f7fbff"/>
+        <text x="320" y="32" text-anchor="middle" font-size="19" font-weight="bold" fill="#2e6fb7">Svētku sagaidīšanas veidu kaitējums</text>
+        <text x="320" y="54" text-anchor="middle" font-size="16" fill="#2e6fb7">videi un dzīvniekiem</text>
+        <g font-size="17" font-weight="bold" fill="#1d2433">
+          <text x="20" y="100">🎆 Liels salūts</text>
+          <text x="20" y="150">🧨 Petardes</text>
+          <text x="20" y="200">✨ Bengālas uguntiņas</text>
+          <text x="20" y="250">🔦 Gaismas šovs</text>
+          <text x="20" y="300">🏮 Lukturīšu pastaiga</text>
+        </g>
+        <g font-size="26">
+          <text x="300" y="104">💥💥💥💥💥</text>
+          <text x="300" y="154">💥💥💥💥</text>
+          <text x="300" y="204">💥💥</text>
+          <text x="300" y="254">💥</text>
+          <text x="300" y="304">💥</text>
+        </g>
+        <text x="320" y="330" text-anchor="middle" font-size="14" fill="#5b6475">Jo vairāk 💥, jo lielāks kaitējums</text>
+      </svg>
+      <figcaption>2. attēls. Svētku sagaidīšanas veidu kaitējums</figcaption>
+    </figure>
+    <p class="src">(Tekstu sagatavoja skolotājs, izmantojot monitoringa darba paraugu)</p>
+  </div>
+</section>
+
+<!-- Uzd 6 -->
+<section class="card cap" id="t6">
+  <h3>6. uzdevums <span class="pts">(1 punkts)</span></h3>
+  <p>Kurš apgalvojums atbilst tekstā lasītajam? Atzīmē pareizo atbildi!</p>
+  <div id="g6"></div>
+  <div class="row"><button class="cap" onclick="check(6)">✔ Pārbaudīt</button></div>
+  <div class="fb" id="fb6"></div>
+</section>
+
+<!-- Uzd 7 -->
+<section class="card cap" id="t7">
+  <h3>7. uzdevums <span class="pts">(3 punkti)</span></h3>
+  <p>Atzīmē ar ✓ trīs faktus, kuri ir minēti tekstā!</p>
+  <div id="g7"></div>
+  <div class="row"><button class="cap" onclick="check(7)">✔ Pārbaudīt</button></div>
+  <div class="fb" id="fb7"></div>
+</section>
+
+<!-- Uzd 8 -->
+<section class="card cap" id="t8">
+  <h3>8. uzdevums <span class="pts">(4 punkti)</span></h3>
+  <p>Aplūko 2. attēlu un tekstu un pabeidz teikumus! Izvēlies pareizo vārdu.</p>
+  <div class="sentence"><b>8.1.</b> Visvairāk kaitē videi un dzīvniekiem
+    <select id="a81" onchange="save()"><option value="">— izvēlies —</option><option value="a">gaismas šovs</option><option value="b">liels salūts</option><option value="c">lukturīšu pastaiga</option><option value="d">bengālas uguntiņas</option></select>.</div>
+  <div class="sentence"><b>8.2.</b> Bengālas uguntiņas ir videi draudzīgākas nekā
+    <select id="a82" onchange="save()"><option value="">— izvēlies —</option><option value="a">petardes</option><option value="b">gaismas šovs</option><option value="c">lukturīšu pastaiga</option></select>.</div>
+  <div class="sentence"><b>8.3.</b> Gaismas šova kaitējums ir tikpat liels kā
+    <select id="a83" onchange="save()"><option value="">— izvēlies —</option><option value="a">petardēm</option><option value="b">lielam salūtam</option><option value="c">lukturīšu pastaigai</option></select>.</div>
+  <div class="sentence"><b>8.4.</b> Ja katra ģimene šauj savu salūtu, troksnis un dūmi ir
+    <select id="a84" onchange="save()"><option value="">— izvēlies —</option><option value="a">lielāki</option><option value="b">mazāki</option><option value="c">tādi paši</option></select>
+    nekā tad, ja visi kopā skatās vienu pilsētas salūtu.</div>
+  <div class="row"><button class="cap" onclick="check(8)">✔ Pārbaudīt</button></div>
+  <div class="fb" id="fb8"></div>
+</section>
+
+<!-- Uzd 9 -->
+<section class="card cap" id="t9">
+  <h3>9. uzdevums <span class="pts">(3 punkti)</span></h3>
+  <p>Sniedz ieteikumu, kā ģimene var sagaidīt Jauno gadu, nenodarot kaitējumu dabai! Pamato savu ieteikumu ar 2 faktiem, ko uzzināji no teksta un attēla!</p>
+  <textarea class="no-caps" id="a9" oninput="save();wc('a9','wc9')" placeholder="Es ieteiktu..."></textarea>
+  <div class="wc" id="wc9">Vārdu skaits: 0</div>
+  <div class="row"><button class="cap" onclick="check(9)">✔ Pārbaudīt</button><button class="sec cap" onclick="model(9)">💡 Paraugatbilde</button></div>
+  <div class="fb" id="fb9"></div>
+  <div class="model" id="m9"><b>Paraugs:</b> Es ieteiktu ģimenei doties lukturīšu pastaigā vai noskatīties pilsētas gaismas šovu. Tekstā rakstīts, ka salūta troksnis biedē suņus, kaķus un putnus. Attēlā redzams, ka lukturīšu pastaiga nodara vismazāko kaitējumu, bet liels salūts piesārņo gaisu ar dūmiem.</div>
+</section>
+
+<!-- Uzd 10 -->
+<section class="card cap" id="t10">
+  <h3>10. uzdevums <span class="pts">(3 punkti)</span></h3>
+  <p>Skaidro, kāpēc salūta aizstāšana ar gaismas šovu ne vienmēr iepriecinās visus cilvēkus! Atbildi pamato ar informāciju no teksta!</p>
+  <textarea class="no-caps" id="a10" oninput="save();wc('a10','wc10')" placeholder="Ne visi būs priecīgi, jo..."></textarea>
+  <div class="wc" id="wc10">Vārdu skaits: 0</div>
+  <div class="row"><button class="cap" onclick="check(10)">✔ Pārbaudīt</button><button class="sec cap" onclick="model(10)">💡 Paraugatbilde</button></div>
+  <div class="fb" id="fb10"></div>
+  <div class="model" id="m10"><b>Paraugs:</b> Ne visi būs priecīgi, jo daudzām ģimenēm salūts ir sena tradīcija, kuru viņi gaida visu gadu. Daži cilvēki uzskata, ka bez salūta svētki nav īsti. Cilvēku vajadzības un viedokļi ir dažādi, tāpēc vajag uzklausīt visus un meklēt kopīgu risinājumu.</div>
+</section>
+
+<!-- Uzd 11 -->
+<section class="card cap" id="t11">
+  <h3>11. uzdevums <span class="pts">(10 punkti)</span></h3>
+  <p>✉️ Uzraksti vēstuli savai klases audzinātājai! Aicini klases svētku pasākumā iekļaut kādu latviešu Ziemassvētku tradīciju un Jauno gadu sagaidīt videi draudzīgi. Pamato savu viedokli, izmantojot vismaz vienu faktu no katra teksta! <b>(Apjoms: 50–80 vārdi.)</b></p>
+  <p class="hint">Atceries vēstules daļas: uzruna, ievads, pamatojums, nobeigums, paraksts.</p>
+  <textarea class="no-caps" id="a11" style="min-height:260px" oninput="save();wc('a11','wc11')" placeholder="Cienījamā audzinātāja!&#10;&#10;...&#10;&#10;Ar cieņu&#10;(tavs vārds)"></textarea>
+  <div class="wc" id="wc11">Vārdu skaits: 0</div>
+  <div class="row"><button class="cap" onclick="check(11)">✔ Pārbaudīt</button><button class="sec cap" onclick="model(11)">💡 Paraugvēstule</button></div>
+  <div class="fb" id="fb11"></div>
+  <div class="model" id="m11" style="white-space:pre-line"><b>Paraugs:</b>
+Cienījamā audzinātāja!
+
+Vēlos ierosināt mūsu klases Ziemassvētku pasākumā iekļaut bluķa vilkšanu. Tā ir sena latviešu tradīcija, kad bluķī savāc visas gada nelaimes un pēc tam to sadedzina. Tradīcijas palīdz mums būt kopā un atcerēties senčus.
+Jauno gadu iesaku sagaidīt bez petardēm, jo salūta troksnis biedē suņus, kaķus un putnus. Mēs varētu doties lukturīšu pastaigā, kas dabai nekaitē.
+
+Ar cieņu
+Anna</div>
+</section>
+
+<!-- Uzd 12 -->
+<section class="card cap" id="t12">
+  <h3>12. uzdevums. Valodas dāvaniņa 🎁 <span class="pts">(4 punkti)</span></h3>
+  <p>Izvēlies pareizi uzrakstīto apsveikumu vai vārdu! <span class="hint">(Uzmanies no lielajiem un mazajiem burtiem!)</span></p>
+  <div class="no-caps" id="g12"></div>
+  <div class="row"><button class="cap" onclick="check(12)">✔ Pārbaudīt</button></div>
+  <div class="fb" id="fb12"></div>
+</section>
+
+<!-- Beigas -->
+<section class="card final cap" id="final">
+  <h2>🏆 Tavs rezultāts</h2>
+  <p>Kad esi pārbaudījis visus uzdevumus, spied pogu!</p>
+  <div class="row" style="justify-content:center">
+    <button class="gold cap" onclick="showFinal()">🎉 Parādīt diplomu un kopsavilkumu</button>
+    <button class="red cap" onclick="resetAll()">↺ Sākt no jauna</button>
+  </div>
+  <div id="finalBox"></div>
+</section>
+
+</div>
+
+<script>
+/* ---------- Palīgfunkcijas ---------- */
+const MAX = {1:1,2:3,3:2,4:3,5:3,6:1,7:3,8:4,9:3,10:3,11:10,12:4};
+const TOTAL = Object.values(MAX).reduce((a,b)=>a+b,0);
+let scores = {};
+let lastFb = {};
+const TASK_NAMES = {
+  1:"Kas ir bluķa vilkšana",2:"Ziemassvētku tradīcijas",3:"Svētku ēdieni",4:"Diagrammas lasīšana",
+  5:"Kāpēc tradīcijas ir svarīgas",6:"Apgalvojums par tekstu",7:"Trīs fakti no teksta",8:"Teikumi pēc attēla",
+  9:"Ieteikums ar 2 faktiem",10:"Skaidrojums – ne visi būs priecīgi",11:"Vēstule audzinātājai",12:"Valodas dāvaniņa"
+};
+const SKILLS = [
+  {name:"📖 Informācijas atrašana tekstā", tasks:[1,2,3,6,7],
+   tip:"Lasot tekstu, pasvītro svarīgākos vārdus. Pirms atbildes atrodi tekstā to rindkopu, par kuru jautā uzdevums."},
+  {name:"📊 Diagrammas un attēla lasīšana", tasks:[4,8],
+   tip:"Vispirms izlasi diagrammas nosaukumu, tad salīdzini stabiņu augstumu vai simbolu skaitu. Pārbaudi skaitļus virs stabiņiem."},
+  {name:"💬 Viedokļa pamatošana", tasks:[5,9,10],
+   tip:"Atbildē izmanto vārdus “jo”, “tāpēc”, “piemēram” un pievieno faktus no teksta. Uzraksti vismaz 2–3 teikumus."},
+  {name:"✉️ Vēstules rakstīšana", tasks:[11],
+   tip:"Atceries vēstules daļas: uzruna, ievads, pamatojums ar faktiem, nobeigums, paraksts. Saskaiti vārdus!"},
+  {name:"🔤 Pareizrakstība", tasks:[12],
+   tip:"Svētku nosaukumus raksti ar lielo burtu. Pārbaudi garumzīmes un mīkstinājuma zīmes."}
+];
+
+function norm(s){
+  return (s||"").toLowerCase()
+    .replace(/ā/g,"a").replace(/č/g,"c").replace(/ē/g,"e").replace(/ģ/g,"g").replace(/ī/g,"i")
+    .replace(/ķ/g,"k").replace(/ļ/g,"l").replace(/ņ/g,"n").replace(/š/g,"s").replace(/ū/g,"u").replace(/ž/g,"z");
+}
+function has(text, stems){ const t = norm(text); return stems.some(s => t.includes(norm(s))); }
+function words(s){ return (s||"").trim().split(/\s+/).filter(w=>/[\p{L}\d]/u.test(w)).length; }
+function wc(id,out){ document.getElementById(out).textContent = "Vārdu skaits: " + words(document.getElementById(id).value); }
+function $(id){ return document.getElementById(id); }
+function hasDiacritics(s){ return /[āčēģīķļņšūž]/i.test(s); }
+
+function feedback(n, score, items, extra){
+  const max = MAX[n];
+  const el = $("fb"+n);
+  const cls = score===max ? "ok" : score>0 ? "mid" : "bad";
+  const head = score===max ? "🌟 Lieliski! Viss pareizi!" : score>0 ? "👍 Labs sākums! Vari vēl uzlabot." : "❄️ Pamēģini vēlreiz! Izlasi tekstu vēlreiz uzmanīgi.";
+  let html = `<b>${head}</b><br>Tu ieguvi <b>${score} no ${max}</b> ${max===1?"punkta":"punktiem"}. ${"⭐".repeat(score)}`;
+  if(items && items.length) html += "<ul>"+items.map(i=>"<li>"+i+"</li>").join("")+"</ul>";
+  if(extra) html += extra;
+  el.className = "fb show "+cls;
+  el.innerHTML = html;
+  scores[n] = score;
+  lastFb[n] = (items||[]).filter(i=>!i.startsWith("Zaļš"));
+  updateScore(); save();
+}
+function model(n){ $("m"+n).classList.toggle("show"); }
+
+function updateScore(){
+  const s = Object.values(scores).reduce((a,b)=>a+b,0);
+  $("scoreNow").textContent = s;
+  $("scoreMax").textContent = TOTAL;
+  $("prog").style.width = (Object.keys(scores).length/Object.keys(MAX).length*100)+"%";
+}
+
+/* ---------- Izvēles uzdevumi ---------- */
+const CHOICES = {
+  g2:{type:"checkbox", opts:[
+    ["Bluķa vilkšana",true],["Olu krāsošana",false],["Budēļu iešana ciemos",true],["Egles rotāšana",true],["Jāņugunts kurināšana",false]]},
+  g41:{type:"radio", opts:[["A) Pīrāgi",false],["B) Piparkūkas",true],["C) Mandarīni",false],["D) Pelēkie zirņi",false]]},
+  g42:{type:"radio", opts:[["A) Piparkūkas un pīrāgi",false],["B) Pīrāgi un mandarīni",true],["C) Mandarīni un pelēkie zirņi",false],["D) Katrs ēdiens patīk atšķirīgam skolēnu skaitam",false]]},
+  g43:{type:"checkbox", opts:[["A) Piparkūkas",false],["B) Pīrāgi",false],["C) Pelēkie zirņi",true],["D) Mandarīni",false]]},
+  g6:{type:"radio", opts:[
+    ["A) Salūts var nodarīt kaitējumu gan dzīvniekiem, gan videi.",true],
+    ["B) Salūts biedē tikai savvaļas putnus.",false],
+    ["C) Salūts nepiesārņo gaisu.",false],
+    ["D) Gaismas šovi ir trokšņaināki par salūtu.",false]]},
+  g7:{type:"checkbox", opts:[
+    ["Suņi un kaķi no salūta trokšņa slēpjas.",true],
+    ["Salūts padara gaisu tīrāku.",false],
+    ["Pēc salūta jāsavāc raķešu čaulas.",true],
+    ["Bērni drīkst šaut petardes vieni paši.",false],
+    ["Gaismas šovi nebiedē dzīvniekus.",true],
+    ["Putni salūtu nedzird.",false]]},
+  g12:{type:"radio-multi", groups:[
+    ["1) Apsveikums:", [["priecīgus ziemassvētkus!",false],["Priecīgus Ziemassvētkus!",true],["Priecīgus ziemas svētkus!",false]]],
+    ["2) Apsveikums:", [["Laimīgu Jauno gadu!",true],["laimīgu jauno Gadu!",false],["Laimīgu jaunogadu!",false]]],
+    ["3) Kad šauj salūtu?", [["vecgada Vakarā",false],["Vecgada vakarā",true],["vec gada vakarā",false]]],
+    ["4) Kā pareizi uzrakstīt?", [["piparkukas",false],["piparkūkas",true],["pipar kūkas",false]]]
+  ]}
+};
+
+function buildChoices(){
+  for(const [id,cfg] of Object.entries(CHOICES)){
+    const box = $(id);
+    if(cfg.type==="radio-multi"){
+      cfg.groups.forEach((g,gi)=>{
+        const p=document.createElement("p"); p.innerHTML="<b>"+g[0]+"</b>"; box.appendChild(p);
+        g[1].forEach((o,oi)=>box.appendChild(optEl("radio",id+"_"+gi,id+"_"+gi+"_"+oi,o[0])));
+      });
+    } else {
+      cfg.opts.forEach((o,oi)=>box.appendChild(optEl(cfg.type,id,id+"_"+oi,o[0])));
+    }
+  }
+}
+function optEl(type,name,id,text){
+  const l=document.createElement("label"); l.className="opt";
+  l.innerHTML=`<input type="${type}" name="${name}" id="${id}" onchange="save()"><span>${text}</span>`;
+  return l;
+}
+function markOpts(id, opts, prefix){
+  let right=0, wrong=0;
+  opts.forEach((o,oi)=>{
+    const inp=$((prefix||id)+"_"+oi), lab=inp.parentElement;
+    lab.classList.remove("good","wrong","missed");
+    if(inp.checked && o[1]){ right++; lab.classList.add("good"); }
+    else if(inp.checked && !o[1]){ wrong++; lab.classList.add("wrong"); }
+    else if(!inp.checked && o[1]){ lab.classList.add("missed"); }
+  });
+  return {right,wrong};
+}
+
+/* ---------- Pārbaudes ---------- */
+function check(n){
+  const fn = CHECKS[n]; if(fn) fn();
+}
+const CHECKS = {
+  1(){
+    const t=$("a1").value; const items=[];
+    const g1=has(t,["bluķ","kok"]), g2=has(t,["nelaim","bēd","slikt"]), g3=has(t,["sadedzin","dedzin","velk","vilk"]);
+    const c=[g1,g2,g3].filter(Boolean).length;
+    items.push(g1?"✅ Pieminēts koka bluķis.":"🔎 Kas ir tas, ko velk? (koka ...)");
+    items.push(g2?"✅ Pieminēts, ko bluķī savāc.":"🔎 Ko cilvēki savāc bluķī?");
+    items.push(g3?"✅ Pieminēts, kas notiek ar bluķi.":"🔎 Ko ar bluķi dara beigās?");
+    if(words(t)<4) items.push("✏️ Raksti pilnu teikumu!");
+    feedback(1, c>=2 && words(t)>=4 ? 1 : 0, items);
+  },
+  2(){
+    const r=markOpts("g2",CHOICES.g2.opts);
+    const s=Math.max(0,r.right-r.wrong);
+    feedback(2,s,[r.wrong?`⚠️ Atzīmēji ${r.wrong} tradīciju, kas tekstā nav minēta kā Ziemassvētku tradīcija.`:"", r.right<3?`🔎 Neatzīmēji ${3-r.right} pareizo tradīciju.`:"", "Zaļš – pareizi atzīmēts. Sarkans – nepareizi. Svītrots rāmis – vēl kāda pareizā atbilde, ko neatzīmēji.",
+      r.wrong?"💡 Olu krāsošana ir Lieldienu, bet Jāņugunts – Jāņu tradīcija!":""].filter(Boolean));
+  },
+  3(){
+    const dishes={zirņi:["zirn"],pīrāgi:["pirag","pīrāg"],kāposti:["kapost","kāpost"],piparkūkas:["piparkuk","piparkūk"],speķis:["spek","speķ"]};
+    const found=[], items=[];
+    ["a3a","a3b"].forEach((id,i)=>{
+      const v=$(id).value; let hit=null;
+      for(const [k,st] of Object.entries(dishes)) if(has(v,st)) hit=k;
+      if(hit && !found.includes(hit)){ found.push(hit); items.push(`✅ ${i+1}. atbilde pareiza (${hit}).`); if(!hasDiacritics(v)&&/[^\x00-\x7f]/.test(hit)) items.push("✏️ Neaizmirsti garumzīmes un mīkstinājuma zīmes!"); }
+      else if(hit) items.push(`🔁 ${i+1}. atbilde atkārto jau minēto ēdienu. Uzraksti citu!`);
+      else items.push(`🔎 ${i+1}. atbilde tekstā nav atrodama. Meklē rindkopu par svētku galdu!`);
+    });
+    feedback(3,found.length,items);
+  },
+  4(){
+    let s=0; const items=[];
+    let r=markOpts("g41",CHOICES.g41.opts); if(r.right&&!r.wrong){s++;items.push("✅ 4.1. pareizi.")} else items.push("🔎 4.1. Meklē visaugstāko stabiņu!");
+    r=markOpts("g42",CHOICES.g42.opts); if(r.right&&!r.wrong){s++;items.push("✅ 4.2. pareizi.")} else items.push("🔎 4.2. Kuriem stabiņiem virsū ir vienāds skaitlis?");
+    r=markOpts("g43",CHOICES.g43.opts);
+    // (4.3) if(r.right&&!r.wrong){s++;items.push("✅ 4.3. pareizi.")} else items.push("🔎 4.3. Meklē viszemāko stabiņu!");
+    feedback(4,s,items);
+  },
+  5(){
+    const t=$("a5").value, items=[]; let s=0;
+    const g=[
+      [["ģimen","kopā","kopa","draug","tuv"],"Tradīcijas vieno ģimeni (cilvēkus)."],
+      [["senč","sen","vecvec","paaudz","atcer","vēstur"],"Tradīcijas palīdz atcerēties senčus."],
+      [["priec","prieks","gaism","laim","cerīb","jautr"],"Tradīcijas sagādā prieku un gaismu."]
+    ];
+    let ideas=0; g.forEach(([st,txt])=>{ if(has(t,st)){ideas++;items.push("✅ "+txt)} });
+    if(ideas<2) items.push("🔎 Atrodi tekstā pēdējo rindkopu – tur ir minēts, kāpēc tradīcijas ir svarīgas.");
+    s=Math.min(2,ideas);
+    const reason=has(t,["jo ","tāpēc","tadel","tādēļ","piemēram","tekstā","teksta"]);
+    if(reason && words(t)>=15){ s++; items.push("✅ Tu pamatoji savu viedokli (jo / tāpēc / piemēram)."); }
+    else items.push("✏️ Uzraksti vismaz 15 vārdus un izmanto vārdus “jo”, “tāpēc” vai “piemēram”.");
+    feedback(5,Math.min(3,s),items);
+  },
+  6(){
+    const r=markOpts("g6",CHOICES.g6.opts);
+    feedback(6, r.right&&!r.wrong?1:0, r.right?[]:["🔎 Izlasi 2. un 3. rindkopu vēlreiz!"]);
+  },
+  7(){
+    const r=markOpts("g7",CHOICES.g7.opts);
+    const items=[];
+    if(r.right+r.wrong>3) items.push("⚠️ Jāatzīmē tikai TRĪS fakti!");
+    if(r.wrong) items.push(`⚠️ ${r.wrong} atzīmētais apgalvojums tekstā nav minēts.`);
+    if(r.right<3) items.push(`🔎 Neatzīmēji ${3-r.right} faktu, kas ir tekstā.`);
+    items.push("Zaļš – pareizi. Sarkans – tekstā tā nav rakstīts. Svītrots rāmis – fakts, ko vēl vajadzēja atzīmēt.");
+    feedback(7,Math.max(0,r.right-r.wrong),items);
+  },
+  8(){
+    const ans={a81:"b",a82:"a",a83:"c",a84:"a"};
+    const hints={a81:"Kuram veidam ir visvairāk 💥?",a82:"Kuram veidam ir vairāk 💥 nekā bengālas uguntiņām?",a83:"Kuram vēl ir tieši viens 💥?",a84:"Izlasi teksta 5. rindkopu!"};
+    let s=0; const items=[];
+    Object.entries(ans).forEach(([id,v],i)=>{
+      const sel=$(id);
+      if(sel.value===v){s++;items.push(`✅ 8.${i+1}. pareizi.`); sel.style.borderColor="var(--ok)";}
+      else {items.push(`🔎 8.${i+1}. ${hints[id]}`); sel.style.borderColor="var(--bad)";}
+    });
+    feedback(8,s,items);
+  },
+  9(){
+    const t=$("a9").value, items=[]; let s=0;
+    const sugg=has(t,["gaismas šov","lāzer","lukturīt","lukturi","pastaig","bengāl","kopīg","pilsētas salūt","bez salūt","bez petard","neš"]);
+    if(sugg){s++;items.push("✅ Tu sniedzi ieteikumu.");} else items.push("🔎 Ieteikums: ko ģimene var darīt salūta vietā? (Skaties attēlā!)");
+    const facts=[
+      [["dzīvniek","suņ","suni","kaķ","kaki","putn","biedē","biede","bail"],"dzīvnieki baidās"],
+      [["gais","dūm","dum","putekļ","putek","piesārņ","piesarn"],"gaisa piesārņojums"],
+      [["troks"],"troksnis"],
+      [["čaul","caul","atkritum","papīr","savāk","savak"],"atkritumi"],
+      [["apdeg","bīstam","bistam","traum"],"bīstamība"],
+      [["💥","attēl","attel","mazāk","vismaz","kaitējum","kaitejum"],"informācija no attēla"]
+    ];
+    const f=facts.filter(([st])=>has(t,st));
+    f.slice(0,2).forEach(([,n])=>items.push("✅ Fakts: "+n+"."));
+    s+=Math.min(2,f.length);
+    if(f.length<2) items.push("🔎 Vajag 2 faktus! Piemēram, ko salūts nodara dzīvniekiem vai gaisam, un ko rāda attēls.");
+    feedback(9,s,items);
+  },
+  10(){
+    const t=$("a10").value, items=[]; let s=0;
+    const g=[
+      [["tradīcij","tradicij","ierast","paradum","gaida","gaid"],"Salūts daudziem ir tradīcija, ko gaida."],
+      [["nav īst","nav ist","patīk","patik","skaist","prieks","priec"],"Dažiem bez salūta svētki nešķiet īsti / salūts patīk."],
+      [["ne vis","dažād","dazad","atšķir","atskir","vajadzīb","vajadzib","viedok","uzklaus"],"Cilvēku viedokļi ir dažādi."]
+    ];
+    g.forEach(([st,txt])=>{ if(has(t,st)){s++;items.push("✅ "+txt)} });
+    if(s<3) items.push("🔎 Izlasi teksta priekšpēdējo rindkopu, kas sākas ar “Tomēr ne visi...”.");
+    if(!has(t,["jo ","tāpēc","tapec","tādēļ","tadel"])) items.push("✏️ Izmanto vārdus “jo” vai “tāpēc”, lai paskaidrotu.");
+    feedback(10,Math.min(3,s),items);
+  },
+  11(){
+    const t=$("a11").value, items=[]; let s=0;
+    const lines=t.split(/\n/).map(l=>l.trim()).filter(Boolean);
+    const first=lines[0]||"", last=lines[lines.length-1]||"";
+    const w=words(t);
+    // uzruna
+    if(/^(cien|god|mīļ|mil|dārg|darg|labdien|sveik)/i.test(norm(first)) || has(first,["audzināt","skolotāj"])){s++;items.push("✅ Ir uzruna.");}
+    else items.push("🔎 Sāc ar uzrunu, piemēram, “Cienījamā audzinātāja!”");
+    // mērķis
+    if(has(t,["aicin","ierosin","vēlos","velos","gribu","lūdz","ludz","piedāvā","piedava","iesak","ierosin"])){s++;items.push("✅ Ir skaidrs, ko tu ierosini.");}
+    else items.push("🔎 Pasaki, ko tu ierosini (vēlos ierosināt..., aicinu...).");
+    // fakti 1. teksts
+    if(has(t,["bluķ","bluk","budēļ","budel","ķekat","kekat","zirņ","zirn","pīrāg","pirag","piparkūk","piparkuk","saulgriež","saulgriez","senč","senc","egl","svētīb"])){s+=2;items.push("✅ Ir fakts no 1. teksta (tradīcijas).");}
+    else items.push("🔎 Pievieno faktu no 1. teksta (piemēram, par bluķa vilkšanu vai budēļiem).");
+    // fakti 2. teksts
+    if(has(t,["dzīvniek","dzivniek","suņ","suni","kaķ","kaki","putn","dūm","dum","gais","troks","gaismas šov","gaismas sov","lāzer","lazer","piesārņ","piesarn","apdeg","čaul","caul","lukturīt","lukturit"])){s+=2;items.push("✅ Ir fakts no 2. teksta (Jaunais gads).");}
+    else items.push("🔎 Pievieno faktu no 2. teksta (piemēram, ka salūts biedē dzīvniekus).");
+    // nobeigums
+    if(has(t,["ar cieņu","ar cienu","paldies","ar sveicien","priecīgus","priecigus","ar labām","ar labam"])){s++;items.push("✅ Ir nobeigums.");}
+    else items.push("🔎 Pievieno nobeigumu, piemēram, “Ar cieņu”.");
+    // paraksts
+    if(lines.length>=3 && words(last)<=3 && /^\p{Lu}/u.test(last) && !/[.!?]$/.test(last)){s++;items.push("✅ Ir paraksts.");}
+    else items.push("🔎 Pašās beigās uzraksti savu vārdu (parakstu) atsevišķā rindā.");
+    // apjoms
+    if(w>=50 && w<=80){s++;items.push(`✅ Apjoms ir atbilstošs (${w} vārdi).`);}
+    else items.push(`✏️ Tev ir ${w} vārdi. Vajag 50–80 vārdus.`);
+    // lielie burti teikumu sākumā
+    const sentences=t.replace(/\n/g," ").split(/[.!?]+\s+/).map(x=>x.trim()).filter(x=>x.length>1);
+    const badCaps=sentences.filter(x=>!/^[\p{Lu}\d("„«-]/u.test(x)).length;
+    if(sentences.length>=3 && badCaps===0 && hasDiacritics(t)){s++;items.push("✅ Teikumi sākas ar lielo burtu, ir garumzīmes.");}
+    else if(!hasDiacritics(t)) items.push("✏️ Neaizmirsti garumzīmes un mīkstinājuma zīmes (ā, ē, ī, ū, š, ž, ķ, ļ, ņ, ģ, č)!");
+    else items.push("✏️ Pārbaudi, vai katrs teikums sākas ar lielo burtu un beidzas ar pieturzīmi.");
+    feedback(11,Math.min(10,s),items,"<p class='hint'>Šī ir automātiska pārbaude. Skolotājs tavu vēstuli var novērtēt arī citādi.</p>");
+  },
+  12(){
+    let s=0; const items=[];
+    CHOICES.g12.groups.forEach((g,gi)=>{
+      const r=markOpts("g12",g[1],"g12_"+gi);
+      if(r.right&&!r.wrong){s++;items.push(`✅ ${gi+1}) pareizi.`);} else items.push(`🔎 ${gi+1}) Padomā par lielajiem burtiem un garumzīmēm!`);
+    });
+    items.push("💡 Svētku nosaukumus (Ziemassvētki, Jaunais gads, Lieldienas) raksta ar lielo burtu.");
+    feedback(12,s,items);
+  }
+};
+
+/* ---------- Diploms ---------- */
+function showFinal(){
+  const s=Object.values(scores).reduce((a,b)=>a+b,0);
+  const done=Object.keys(scores).length, all=Object.keys(MAX).length;
+  const pct=Math.round(s/TOTAL*100);
+  let stars="⭐", msg="Labs darbs! Izlasi tekstus vēlreiz un mēģini uzlabot atbildes.";
+  if(pct>=85){stars="⭐⭐⭐";msg="Fantastiski! Tu esi īsts lasīšanas meistars!";}
+  else if(pct>=60){stars="⭐⭐";msg="Ļoti labi! Vēl mazliet, un būs trīs zvaigznes!";}
+  const name=$("studentName").value.trim()||"Skolēns";
+  const esc=x=>String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  const date=new Date().toLocaleDateString("lv-LV");
+
+  // Tabula pa uzdevumiem
+  let rows="";
+  Object.keys(MAX).forEach(k=>{
+    const n=+k, got=scores[n];
+    const st = got===undefined ? "⚪ Nav pārbaudīts" : got===MAX[n] ? "🟢 Pareizi" : got>0 ? "🟡 Daļēji" : "🔴 Jāuzlabo";
+    rows+=`<tr><td>${n}.</td><td>${TASK_NAMES[n]}</td><td style="text-align:center">${got===undefined?"–":got} / ${MAX[n]}</td><td>${st}</td></tr>`;
+  });
+
+  // Kļūdas un ieteikumi
+  let mistakes="";
+  Object.keys(MAX).forEach(k=>{
+    const n=+k, got=scores[n];
+    if(got===undefined){
+      mistakes+=`<li><b>${n}. uzdevums (${TASK_NAMES[n]})</b> – nav izpildīts vai pārbaudīts. Izpildi to un spied “Pārbaudīt”!</li>`;
+    } else if(got<MAX[n]){
+      const tips=(lastFb[n]||[]).filter(i=>!i.startsWith("✅"));
+      mistakes+=`<li><b>${n}. uzdevums (${TASK_NAMES[n]})</b> – ${MAX[n]-got===1?'zaudēts 1 punkts':'zaudēti '+(MAX[n]-got)+' punkti'}.${tips.length?"<ul>"+tips.map(t=>"<li>"+esc(t)+"</li>").join("")+"</ul>":""}</li>`;
+    }
+  });
+  const good=Object.keys(MAX).filter(k=>scores[k]===MAX[k]).map(k=>`${k}. ${TASK_NAMES[k]}`);
+
+  // Prasmes
+  let skillRows="", weakest=null;
+  SKILLS.forEach(sk=>{
+    const mx=sk.tasks.reduce((a,t)=>a+MAX[t],0), got=sk.tasks.reduce((a,t)=>a+(scores[t]||0),0);
+    const p=Math.round(got/mx*100);
+    const col=p>=85?"#1e8a4c":p>=50?"#d68910":"#c0392b";
+    skillRows+=`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px"><span>${sk.name}</span><b>${got}/${mx}</b></div>
+      <div style="height:16px;background:#e3e9f1;border-radius:8px;overflow:hidden"><div style="height:100%;width:${p}%;background:${col}"></div></div></div>`;
+    if(p<85 && (!weakest || p<weakest.p)) weakest={...sk,p};
+  });
+  const advice = SKILLS.filter(sk=>{
+    const mx=sk.tasks.reduce((a,t)=>a+MAX[t],0), got=sk.tasks.reduce((a,t)=>a+(scores[t]||0),0);
+    return got/mx<0.85;
+  }).map(sk=>`<li><b>${sk.name}:</b> ${sk.tip}</li>`).join("");
+
+  $("finalBox").innerHTML = `
+    ${done<all?`<p class="hint">⚠️ Tu pārbaudīji ${done} no ${all} uzdevumiem.</p>`:""}
+    <div id="pdfArea" style="text-align:left">
+      <div class="cert" style="text-align:center">
+        <div style="font-size:2.2em">🎄🏆🎆</div>
+        <h2>Svētku diploms</h2>
+        <p class="no-caps" style="font-size:1.3em"><b>${esc(name)}</b></p>
+        <p>ieguva <b>${s} no ${TOTAL}</b> punktiem (${pct}%)</p>
+        <div class="stars">${stars}</div>
+        <p>${msg}</p>
+        <p class="hint">Datums: ${date}</p>
+      </div>
+
+      <div class="sum-block">
+        <h3>📋 Rezultāti pa uzdevumiem</h3>
+        <table class="sum-table"><thead><tr><th>Nr.</th><th>Uzdevums</th><th>Punkti</th><th>Statuss</th></tr></thead><tbody>${rows}</tbody></table>
+      </div>
+
+      <div class="sum-block">
+        <h3>🎯 Manas prasmes</h3>
+        ${skillRows}
+      </div>
+
+      <div class="sum-block">
+        <h3>🌟 Kas man izdevās</h3>
+        ${good.length?"<ul>"+good.map(g=>"<li>✅ "+g+"</li>").join("")+"</ul>":"<p>Vēl neviens uzdevums nav izpildīts pilnīgi pareizi. Neatlaidies – tu vari!</p>"}
+      </div>
+
+      <div class="sum-block">
+        <h3>🔧 Manas kļūdas un kas jāuzlabo</h3>
+        ${mistakes?"<ul>"+mistakes+"</ul>":"<p>🎉 Kļūdu nav! Visi uzdevumi izpildīti pareizi.</p>"}
+      </div>
+
+      ${advice?`<div class="sum-block"><h3>💡 Padomi nākamajai reizei</h3><ul>${advice}</ul>
+        ${weakest?`<p><b>Visvairāk vēl jātrenē:</b> ${weakest.name}.</p>`:""}</div>`:""}
+
+      <p style="text-align:center">🎄 Priecīgus Ziemassvētkus un laimīgu Jauno gadu! 🎆</p>
+    </div>
+    <div class="row" style="justify-content:center">
+      <button class="gold cap" onclick="savePDF()">📄 Saglabāt rezultātu PDF failā</button>
+    </div>
+    <p class="hint" id="pdfMsg"></p>`;
+  $("finalBox").scrollIntoView({behavior:"smooth"});
+  if(pct>=60) burst();
+}
+
+/* ---------- PDF ---------- */
+function savePDF(){
+  const el=$("pdfArea"); if(!el) return;
+  const name=($("studentName").value.trim()||"skolens").replace(/[^\p{L}\d _-]/gu,"").replace(/\s+/g,"_");
+  const file="Svetku_speles_rezultats_"+name+".pdf";
+  if(typeof html2pdf==="undefined"){
+    $("pdfMsg").textContent="Atvērsies drukāšanas logs. Printera vietā izvēlies “Saglabāt kā PDF” (Save as PDF).";
+    document.body.classList.add("printing"); window.print(); document.body.classList.remove("printing");
+    return;
+  }
+  $("pdfMsg").textContent="⏳ Gatavo PDF failu...";
+  html2pdf().set({
+    margin:[10,10,10,10], filename:file,
+    image:{type:"jpeg",quality:0.95},
+    html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff"},
+    jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},
+    pagebreak:{mode:["css","legacy"],avoid:[".sum-block",".cert","tr"]}
+  }).from(el).save().then(()=>{ $("pdfMsg").textContent="✅ PDF fails saglabāts: "+file; })
+  .catch(()=>{ $("pdfMsg").textContent="Neizdevās izveidot PDF. Mēģini vēlreiz vai izmanto drukāšanu → “Saglabāt kā PDF”."; });
+}
+
+/* ---------- Saglabāšana ---------- */
+const KEY="svetku_speles_5kl_v1";
+function save(){
+  try{
+    const data={scores, lastFb, name:$("studentName").value, inputs:{}, checks:{}};
+    document.querySelectorAll("textarea,input[type=text],select").forEach(e=>{ if(e.id) data.inputs[e.id]=e.value; });
+    document.querySelectorAll("input[type=checkbox],input[type=radio]").forEach(e=>{ if(e.checked) data.checks[e.id]=1; });
+    localStorage.setItem(KEY,JSON.stringify(data));
+  }catch(e){}
+}
+function load(){
+  try{
+    const d=JSON.parse(localStorage.getItem(KEY)||"null"); if(!d) return;
+    Object.entries(d.inputs||{}).forEach(([id,v])=>{ const e=$(id); if(e) e.value=v; });
+    Object.keys(d.checks||{}).forEach(id=>{ const e=$(id); if(e) e.checked=true; });
+    scores=d.scores||{};
+    lastFb=d.lastFb||{};
+    ["a5","a9","a10","a11"].forEach(id=>wc(id,"wc"+id.slice(1)));
+    updateScore();
+  }catch(e){}
+}
+function resetAll(){
+  if(!confirm("Vai tiešām dzēst visas atbildes un sākt no jauna?")) return;
+  try{localStorage.removeItem(KEY);}catch(e){}
+  location.reload();
+}
+
+/* ---------- Iestatījumi ---------- */
+let fs=24;
+function fontSize(d){ fs=Math.max(16,Math.min(34,fs+d)); document.documentElement.style.setProperty("--fs",fs+"px"); }
+
+/* ---------- Sniegs un salūts ---------- */
+const cv=$("snow"), cx=cv.getContext("2d"); let flakes=[], sparks=[], snowOn=true;
+function resize(){cv.width=innerWidth;cv.height=innerHeight;}
+addEventListener("resize",resize); resize();
+for(let i=0;i<90;i++) flakes.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*3,s:.4+Math.random()*1.2,w:Math.random()*6});
+function burst(){
+  const cols=["#f1c40f","#e74c3c","#2ecc71","#5dade2","#fff"];
+  for(let k=0;k<3;k++){
+    const bx=innerWidth*(.2+.3*k), by=innerHeight*.3;
+    for(let i=0;i<60;i++){const a=Math.random()*6.28, v=2+Math.random()*4;
+      sparks.push({x:bx,y:by,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:70,c:cols[i%cols.length]});}
+  }
+}
+function tick(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  if(snowOn){ cx.fillStyle="rgba(255,255,255,.85)";
+    flakes.forEach(f=>{f.y+=f.s;f.w+=.02;f.x+=Math.sin(f.w)*.5; if(f.y>cv.height){f.y=-5;f.x=Math.random()*cv.width;}
+      cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.28);cx.fill();}); }
+  sparks=sparks.filter(p=>p.l>0);
+  sparks.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.l--;cx.globalAlpha=p.l/70;cx.fillStyle=p.c;cx.fillRect(p.x,p.y,3,3);});
+  cx.globalAlpha=1;
+  requestAnimationFrame(tick);
+}
+function toggleSnow(){snowOn=!snowOn;}
+
+/* ---------- Start ---------- */
+buildChoices();
+load();
+updateScore();
+tick();
+</script>
+</body>
+</html>
